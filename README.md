@@ -12,7 +12,7 @@ The system follows a **two-stage recommendation architecture**:
 2. **Learning-to-Rank:** Ranks the retrieved candidates using a LightGBM ranking model to produce the final personalized recommendations.
 
 ## Architecture
-<img width="6099" height="5100" alt="H M LightGBM Recommendation Pipeline-2026-11-25-053307" src="https://github.com/user-attachments/assets/c9d0ac92-2985-4bae-8f65-c72761f7eea2" />
+<img width="6099"  alt="H M LightGBM Recommendation Pipeline-2026-11-25-053307" src="https://github.com/user-attachments/assets/c9d0ac92-2985-4bae-8f65-c72761f7eea2" />
 
 ### Stage 1: Candidate Retrieval
 
@@ -139,9 +139,9 @@ Python environment activation in different OS
 pip install -r requirements.txt
 ```
 
-4. Download the H&M dataset from Kaggle and place the files under `input/raw/`.
+4. **Download the H&M dataset from Kaggle and place the files under `input/raw/`**.
 
-5. Run the notebooks in the following order:
+5. **Run the notebooks in the following order**:
 
    - `data_cleaning.ipynb` – preprocesses the raw dataset, split the transaction into training, validation and test data.
    - `hm_recommendation.ipynb` – executes the final candidate retrieval and ranking pipeline in val and test data.

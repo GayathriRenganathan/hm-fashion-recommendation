@@ -6,14 +6,7 @@ class FeatureGenerator:
         self.tx = train_transactions_df[['customer_id', 'article_id', 'week']].copy()
         self.articles_df = articles_df
         self.customers_df = customers_df
-        # if self.articles_df is not None:
-        #     cols_to_merge = [c for c in ['article_id', 'department_no', 'product_type_no'] if c in self.articles_df.columns]
-        #     if cols_to_merge:
-        #         self.tx = self.tx.merge(
-        #             self.articles_df[cols_to_merge].drop_duplicates(), 
-        #             on='article_id', 
-        #             how='left'
-        #         )
+
 
     def add_item_features(self, df):
         """Merges article metadata and multi-window rolling popularities."""
@@ -92,19 +85,6 @@ class FeatureGenerator:
         
         df = df.merge(user_article_history, on=['customer_id', 'article_id'], how='left')
         df['user_bought_article_before'] = df['user_bought_article_before'].fillna(0).astype(int)
-
-        # Category affinity: How many times has this user bought items from this department/product_type?
-        # if 'department_no' in df.columns and 'department_no' in self.tx.columns:
-        #     # Merge department into transactions temporarily if not already there
-        #     user_dept_pref = self.tx.groupby(['customer_id', 'department_no']).size().reset_index(name='user_dept_purchase_count')
-        #     df = df.merge(user_dept_pref, on=['customer_id', 'department_no'], how='left')
-        #     df['user_dept_purchase_count'] = df['user_dept_purchase_count'].fillna(0)
-        # # Product Type affinity 
-        # if 'product_type_no' in df.columns and 'product_type_no' in self.tx.columns:
-        #     user_pt_pref = self.tx.groupby(['customer_id', 'product_type_no']).size().reset_index(name='user_product_type_purchase_count')
-        #     df = df.merge(user_pt_pref, on=['customer_id', 'product_type_no'], how='left')
-        #     df['user_product_type_purchase_count'] = df['user_product_type_purchase_count'].fillna(0)
-
 
         # Category affinity using article ID mappings
         if self.articles_df is not None:
