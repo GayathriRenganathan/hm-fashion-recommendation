@@ -142,9 +142,8 @@ pip install -r requirements.txt
 
 5. Run the notebooks in the following order:
 
-   - `data_cleaning.ipynb` – preprocesses the raw dataset.
-   - `candidate_experiments.ipynb` – explores and evaluates candidate retrieval strategies.
-   - `hm_recommendation.ipynb` – executes the final candidate retrieval and ranking pipeline.
+   - `data_cleaning.ipynb` – preprocesses the raw dataset, split the transaction into training, validation and test data.
+   - `hm_recommendation.ipynb` – executes the final candidate retrieval and ranking pipeline in val and test data.
 
 ## Technologies Used
 
@@ -159,8 +158,8 @@ pip install -r requirements.txt
 Potential extensions include:
 
 - Improving candidate retrieval coverage.
-- Optimizing ranking features and model hyperparameters.
 - Incorporating additional customer and article interaction signals in feature engineering.
+- Scaling to Kaggle test dataset.
 
 ## Author
 
