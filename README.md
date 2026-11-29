@@ -12,6 +12,7 @@ The system follows a **two-stage recommendation architecture**:
 2. **Learning-to-Rank:** Ranks the retrieved candidates using a LightGBM ranking model to produce the final personalized recommendations.
 
 ## Architecture
+<img width="6099" height="5100" alt="H M LightGBM Recommendation Pipeline-2026-11-25-053307" src="https://github.com/user-attachments/assets/c9d0ac92-2985-4bae-8f65-c72761f7eea2" />
 
 ### Stage 1: Candidate Retrieval
 
