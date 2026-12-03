@@ -11,14 +11,15 @@ class RecencyCandidates(BaseCandidateGenerator):
         self.k = k
         self.recommender_func = None
         
-        # Initial fit on full data
+        # Get the recency-based recommender function
         self._update_recommender()
 
 
     def _update_recommender(self) -> None:
-        
+        # Filter transactions to the lookback window
         history = self.get_recent_history(self.lookback_weeks)
 
+        # Get the recency-based recommender to generate candidates for users.
         if history.empty:
             self.recommender_func = lambda customers, k: pd.DataFrame(columns=["customer_id", "article_id"])
         else:
@@ -28,6 +29,7 @@ class RecencyCandidates(BaseCandidateGenerator):
         if len(users) == 0 or self.recommender_func is None:
             return pd.DataFrame(columns=["customer_id", "article_id"])
             
+        # Generate recency-based candidates for the given users
         df = self.recommender_func(users, k=self.k)
         # Drop the local rank column 
         if "rank" in df.columns:

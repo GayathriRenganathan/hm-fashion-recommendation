@@ -38,6 +38,7 @@ class CandidateGeneratorEnsemble(BaseCandidateGenerator):
                 new_recs['source'] = name
                 all_recommendations = pd.concat([all_recommendations, new_recs], ignore_index=True)
 
+        # Deduplicate recommendations, keeping the first occurrence (highest priority)
         deduped = all_recommendations.drop_duplicates(
                     subset=['customer_id', 'article_id'], 
                     keep='first'
@@ -46,5 +47,4 @@ class CandidateGeneratorEnsemble(BaseCandidateGenerator):
         #Sort by customer_id
         final_recommendations = deduped.sort_values(by="customer_id",ascending=False)
         
-        # Deduplicate, keeping the first occurrence (respects generator registration order)
         return final_recommendations

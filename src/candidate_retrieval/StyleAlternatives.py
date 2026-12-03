@@ -87,6 +87,7 @@ class SameProductColorCandidates(BaseCandidateGenerator):
         if user_tx.empty:
             return pd.DataFrame(columns=['customer_id', 'article_id'])
 
+        # Identify product type and color for each article in the user's transaction history
         batch_tx = user_tx[['customer_id', 'article_id']].copy()
         batch_tx['product_type_no'] = batch_tx['article_id'].map(self.article_pt)
         batch_tx['perceived_colour_master_id'] = batch_tx['article_id'].map(self.article_color)
@@ -95,8 +96,9 @@ class SameProductColorCandidates(BaseCandidateGenerator):
         if batch_tx.empty:
             return pd.DataFrame(columns=['customer_id', 'article_id'])
 
-        # Tier 1: Exact Product Type + Color Preferences
         valid_exact = batch_tx.dropna(subset=['perceived_colour_master_id'])
+        
+        # Get top 3 product type + color combinations for each user based on purchase frequency
         user_prefs_exact = (
             valid_exact.groupby(['customer_id', 'product_type_no', 'perceived_colour_master_id'], sort=False)
             .size().reset_index(name='count')
@@ -104,10 +106,11 @@ class SameProductColorCandidates(BaseCandidateGenerator):
         user_prefs_exact['rank'] = user_prefs_exact.groupby('customer_id', sort=False)['count'].rank(method='first', ascending=False)
         top_exact = user_prefs_exact[user_prefs_exact['rank'] <= 3][['customer_id', 'product_type_no', 'perceived_colour_master_id']]
 
+        # Tier 1: Exact Match Candidates (Product Type + Color). Retrieve articles from the precomputed pool based on top preferences.
         exact_candidates = top_exact.merge(self.pool_exact, on=['product_type_no', 'perceived_colour_master_id'], how='inner')
         exact_candidates = exact_candidates[['customer_id', 'article_id']].drop_duplicates()
 
-        # Tier 2: Product Type Only Preferences (Relaxed color constraint)
+        # Get top 3 product types for each user based on purchase frequency (for fallback)
         user_prefs_pt = (
             batch_tx.groupby(['customer_id', 'product_type_no'], sort=False)
             .size().reset_index(name='count')
@@ -115,13 +118,14 @@ class SameProductColorCandidates(BaseCandidateGenerator):
         user_prefs_pt['rank'] = user_prefs_pt.groupby('customer_id', sort=False)['count'].rank(method='first', ascending=False)
         top_pt = user_prefs_pt[user_prefs_pt['rank'] <= 3][['customer_id', 'product_type_no']]
 
+        # Tier 2: Product Type Only Candidates (Fallback). Retrieve articles from the precomputed pool based on top product types.
         pt_candidates = top_pt.merge(self.pool_pt_only, on=['product_type_no'], how='inner')
         pt_candidates = pt_candidates[['customer_id', 'article_id']].drop_duplicates()
 
-        # Combine tiers and ensure top K per user
+        # Combine tier1 and tier2 candidates and ensure top K per user
         combined = pd.concat([exact_candidates, pt_candidates], ignore_index=True).drop_duplicates()
         
-        # Exclude already purchased articles
+        # Deduplicate and filter out articles already purchased by the user
         purchased = user_tx[['customer_id', 'article_id']].drop_duplicates()
 
         combined = combined.merge(

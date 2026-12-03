@@ -20,7 +20,7 @@ def _prepare_eval_data(preds_df: pd.DataFrame, test: pd.DataFrame, k: int) -> Tu
     pred_matrix = (
         preds_df.pivot(index='customer_id', columns='rank', values='article_id')
         .reindex(customers)
-        .values[:, :k]  # Ensure it strictly cuts off at k
+        .values[:, :k]  
     )
     
     return customers, actuals, pred_matrix

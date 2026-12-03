@@ -41,7 +41,7 @@ class ItemSimilarityCandidates(BaseCandidateGenerator):
             return pd.DataFrame(columns=["customer_id", "article_id"])
         history = history.drop_duplicates(["customer_id", "article_id"])
 
-        # Remove rare items
+        # Remove rare items based on min_item_frequency threshold
         item_counts = history["article_id"].value_counts()
         valid_items = item_counts[item_counts >= self.min_item_frequency].index
         history = history[history["article_id"].isin(valid_items)]
@@ -55,6 +55,7 @@ class ItemSimilarityCandidates(BaseCandidateGenerator):
         n_users = len(user_uniques)
         n_items = len(item_uniques)
 
+        # Build a sparse user-item interaction matrix (Users x Items)
         user_item_matrix = csr_matrix(
             (np.ones(len(history), dtype=np.float32), (history["user_idx"], history["item_idx"])),
             shape=(n_users, n_items),
@@ -76,6 +77,7 @@ class ItemSimilarityCandidates(BaseCandidateGenerator):
         target_cust_ids = [t[0] for t in valid_users]
         target_indices = [t[1] for t in valid_users]
 
+        # Compute recommendation scores for target users by multiplying their interaction vectors with the item co-occurrence matrix
         sub_user_item_matrix = user_item_matrix[target_indices, :]
         user_scores = sub_user_item_matrix.dot(item_cooc)
 
@@ -88,10 +90,12 @@ class ItemSimilarityCandidates(BaseCandidateGenerator):
 
             if row_start == row_end:
                 continue
-
+            
+            # Get the indices and scores of items for the user
             col_indices = user_scores.indices[row_start:row_end]
             scores = user_scores.data[row_start:row_end]
 
+            # Exclude items already purchased by the user
             bought_items = user_item_matrix.indices[
                 user_item_matrix.indptr[target_indices[u_idx]] : user_item_matrix.indptr[
                     target_indices[u_idx] + 1
@@ -105,7 +109,7 @@ class ItemSimilarityCandidates(BaseCandidateGenerator):
             if len(filtered_indices) == 0:
                 continue
 
-            # Get top-k using partition for maximum speed
+            # Get top-k distinct items based on scores
             top_n = min(self.k, len(filtered_indices))
             top_relative_idx = np.argpartition(filtered_scores, -top_n)[-top_n:]
             top_relative_idx = top_relative_idx[np.argsort(filtered_scores[top_relative_idx])[::-1]]

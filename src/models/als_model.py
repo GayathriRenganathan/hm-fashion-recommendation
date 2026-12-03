@@ -46,10 +46,12 @@ def train_als_model(
     train['user_idx'] = train['customer_id'].map(user_map)
     train['item_idx'] = train['article_id'].map(item_map)
 
+    # Compute time-decayed weights for each transaction based on recency. More recent transactions have higher weights.
     last_date = train['t_dat'].max()
     days_diff = (last_date - train['t_dat']).dt.days
     train["time_decay"] = 1.0 / (1 + days_diff)
     
+    # Group by user and item to get the sum of time-decayed weights, which serves as the implicit feedback signal to identify user preferences. 
     purchase_counts = train.groupby(['user_idx', 'item_idx'])["time_decay"].sum().reset_index(name='count')
 
     # User-Item sparse matrix
@@ -126,7 +128,7 @@ def train_and_save_als_model(
         "reverse_item_map": reverse_item_map,
         "user_item_matrix": user_item_matrix
     }
-
+    # Save the model artifact to disk
     model_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(model_path, "wb") as f:

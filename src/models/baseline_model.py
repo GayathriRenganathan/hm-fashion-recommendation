@@ -59,10 +59,11 @@ def create_recency_baseline(train: pd.DataFrame) -> Callable:
     train = train.copy()
     last_date = train['t_dat'].max()
     
+    # Compute time-decayed weights for each transaction based on recency. More recent transactions have higher weights.
     days_diff = (last_date - train['t_dat']).dt.days
     train["time_decay"] = 1 / (1 + days_diff)
 
-    # Compute sum of time-decayed weights per article
+    # Compute sum of time-decayed weights per article. This gives a measure of recent popularity.
     top_temporal = (
         train.groupby("article_id")["time_decay"]
         .sum()

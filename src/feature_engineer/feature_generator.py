@@ -11,7 +11,7 @@ class FeatureGenerator:
     def add_item_features(self, df):
         """Merges article metadata and multi-window rolling popularities."""
         print("-> Adding item metadata and multi-window popularities...")
-        
+        # Merge article metadata if available
         if self.articles_df is not None:
             article_cols = [
                 'article_id', 'product_type_no', 'graphical_appearance_no', 
@@ -61,12 +61,13 @@ class FeatureGenerator:
     def add_user_features(self, df):
         """Merges customer demographics and historical purchase frequency."""
         print("-> Adding user demographics and profile features...")
-        
+        # Merge customer demographics if available
         if self.customers_df is not None:
             customer_cols = ['customer_id', 'age', 'club_member_status', 'fashion_news_frequency']
             available = [c for c in customer_cols if c in self.customers_df.columns]
             df = df.merge(self.customers_df[available], on='customer_id', how='left')
 
+        # Compute user historical purchase frequency and last purchase week
         user_activity = self.tx.groupby('customer_id').agg(
             user_total_historical_purchases=('article_id', 'count'),
             user_last_purchase_week=('week', 'min')
